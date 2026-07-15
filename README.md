@@ -82,7 +82,4 @@ FDR <- rowMeans(FDR)
 plot.hFDR.custom(result, glmnet.cv, FDP = FDP, FDR = FDR)# FDR (solid black line) and FDP(dashed black line)
 ```
 ![hFDR example](readme/Example_FDR.png)
-
-```
-For discussion on the choice of lambda and computational efficiency/scalability, please see vignettes/Introduction_and_Scalability.Rmd
 ```
