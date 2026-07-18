@@ -35,21 +35,21 @@ make_psi_custom <- function(thresh) {
   function(X, y, variables, threshold = thresh) {
     X <- scale(X, center = TRUE, scale = FALSE)
     y <- scale(y, center = TRUE, scale = FALSE)
-    
+
     Precision <- solve(t(X) %*% X)
     Xy <- t(X) %*% y
     df <- NROW(X) - NCOL(X) - 1
-    
+
     zvals <- Precision %*% Xy
     sigmahat <- as.numeric(sqrt((sum(y^2) - t(Xy) %*% zvals) / df))
     tvals <- zvals / sqrt(diag(Precision)) / sigmahat
-    
+
     pvals <- 2 * pt(abs(tvals), df = df, lower.tail = FALSE)
     pvals <- pvals[variables]
-    
+
     psi <- (pvals > threshold)
     normalizer <- rep(1 - threshold, length(variables))
-    
+
     return(list(psi = psi, normalizer = normalizer))
   }
 }
@@ -102,13 +102,13 @@ for (current_seed in seed_vec) {
 
   print(paste("  Running seed", current_seed))
 
-  p <- d    
-  n <- 1500 
-  k <- d1   
+  p <- d
+  n <- 1500
+  k <- d1
 
   # OPEN INDIVIDUAL CANVAS: Creates a single PDF for every separate seed run
   indiv_pdf_name <- sprintf("%s/hFDR_plot_sparse_X_seed_%d.pdf", results_dir, current_seed)
-  pdf(indiv_pdf_name, width = 8, height = 6) 
+  pdf(indiv_pdf_name, width = 8, height = 6)
 
   set.seed(current_seed)
 
@@ -117,7 +117,7 @@ for (current_seed in seed_vec) {
     X_type = "Sparse",
     n = n,
     p = d,
-    X_seed = current_seed,  
+    X_seed = current_seed,
     scaling = FALSE,
     model_X = FALSE,
     mis_model = FALSE
@@ -287,7 +287,7 @@ for (current_seed in seed_vec) {
          col = c("red", optimal_color, "black", "black"),
          pch = c(NA, optimal_pch, NA, NA),
          lty = c(NA, NA, 2, 1),
-         cex = 0.5,
+         cex = 0.7,
          bg = "white")
 
  # text(x = par("usr")[1] + 0.02 * diff(par("usr")[1:2]),
