@@ -1,4 +1,8 @@
-# Demo version of FDR estimator
+# Improved FDR estimate for variable selection
+
+This repository contains an improved False Discovery Rate (FDR) estimator built on top of the [hFDR package](https://github.com/yixiangLuo/hFDR) by Yixiang Luo. It adds automatic threshold selection via `hFDR.custom()`, choosing the optimal psi threshold based on minimum MSE of the FDR estimate between `lambda.min` and `lambda.1se`.
+
+# Demo version of Improved FDR estimator
 
 ## Installation
 
@@ -6,12 +10,12 @@
 if (!require("devtools")){
     install.packages("devtools")
 }
-devtools::install_github("yixiangluo/hFDR")
+devtools::install_github("Farzana001-Noorzahan/Improved_FDR_Variable_Selection")
 ```
 
 ## Simple example with Lasso
 
-We show a simple example with Lasso selection. Please see more examples in the vignettes `GaussianLinear`, `ModelX`, and `GaussianGraph`.
+We show a simple example with Lasso selection.
 
 ``` r
 set.seed(2024)
@@ -28,7 +32,7 @@ rho <- 0.25
 Sigma <- toeplitz(rho^(0:(p-1)))
 X <- matrix(rnorm(n*p), n) %*% chol(Sigma)
 
-# Generate the response from a linear model
+# Generate the response from a Gaussian linear model
 nonzero <- sample(p, k)
 beta <- amplitude * (1:p %in% nonzero) / sqrt(n)
 y.sample <- function() X %*% beta + rnorm(n) + 100
@@ -45,9 +49,20 @@ glmnet.cv <- glmnet::cv.glmnet(X, y, alpha = 1, nfolds = 10,
 lambda.lower <- max(which(glmnet.cv$cvm <= glmnet.cv$cvup[which.min(glmnet.cv$cvm)]))
 lambda <- glmnet.cv$lambda[1:lambda.lower]
 
-# compute FDR estimators with s.e. estimation by Bootstrap (computationally expensive)
-hFDR.res <- hFDR(X, y, model = "gausslinear", select = "lasso", lambda = lambda,
-                 psi = "pval", se = T, n_sample.se = 10, n_cores = 2)
+# compute the FDR based on MSE estimators with s.e. estimation by Bootstrap (computationally expensive)
+result <- hFDR.custom(X, y,
+              model     = "gausslinear",
+              select    = "lasso",
+              lambda    = lambda,
+              glmnet.cv = glmnet.cv
+              )
+# using custom sequence of thresholds
+#result <- hFDR.custom(X, y,
+#                     model      = "gausslinear",
+#                     select     = "lasso",
+#                     lambda     = lambda,
+#                     glmnet.cv  = glmnet.cv,
+#                     thresholds = seq(0.05, 0.20, by = 0.05))
 
 
 # Compare with FDR and FDP in the simulation setting
@@ -64,12 +79,7 @@ FDR <- sapply(1:100, function(mc_i){
 })
 FDR <- rowMeans(FDR)
 
-plot(hFDR.res, glmnet.cv)
-lines(x = -log(lambda), y = FDP, col = "black", lty = 2)  # dashed black line for FDP
-lines(x = -log(lambda), y = FDR, col = "black", lty = 1)  # solid black line for FDR
+plot.hFDR.custom(result, glmnet.cv, FDP = FDP, FDR = FDR)# FDR (solid black line) and FDP(dashed black line)
 ```
-![hFDR example](readme/hFDR_example.png)
-
-```
-For discussion on the choice of lambda and computational efficiency/scalability, please see vignettes/Introduction_and_Scalability.Rmd
+![hFDR example](readme/Example_FDR.png)
 ```
