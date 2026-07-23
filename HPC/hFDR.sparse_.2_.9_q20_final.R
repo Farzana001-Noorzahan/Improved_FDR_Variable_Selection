@@ -35,21 +35,21 @@ make_psi_custom <- function(thresh) {
   function(X, y, variables, threshold = thresh) {
     X <- scale(X, center = TRUE, scale = FALSE)
     y <- scale(y, center = TRUE, scale = FALSE)
-
+    
     Precision <- solve(t(X) %*% X)
     Xy <- t(X) %*% y
     df <- NROW(X) - NCOL(X) - 1
-
+    
     zvals <- Precision %*% Xy
     sigmahat <- as.numeric(sqrt((sum(y^2) - t(Xy) %*% zvals) / df))
     tvals <- zvals / sqrt(diag(Precision)) / sigmahat
-
+    
     pvals <- 2 * pt(abs(tvals), df = df, lower.tail = FALSE)
     pvals <- pvals[variables]
-
+    
     psi <- (pvals > threshold)
     normalizer <- rep(1 - threshold, length(variables))
-
+    
     return(list(psi = psi, normalizer = normalizer))
   }
 }
@@ -102,13 +102,13 @@ for (current_seed in seed_vec) {
 
   print(paste("  Running seed", current_seed))
 
-  p <- d
-  n <- 1500
-  k <- d1
+  p <- d    
+  n <- 1500 
+  k <- d1   
 
   # OPEN INDIVIDUAL CANVAS: Creates a single PDF for every separate seed run
   indiv_pdf_name <- sprintf("%s/hFDR_plot_sparse_X_seed_%d.pdf", results_dir, current_seed)
-  pdf(indiv_pdf_name, width = 8, height = 6)
+  pdf(indiv_pdf_name, width = 8, height = 6) 
 
   set.seed(current_seed)
 
@@ -117,7 +117,7 @@ for (current_seed in seed_vec) {
     X_type = "Sparse",
     n = n,
     p = d,
-    X_seed = current_seed,
+    X_seed = current_seed,  
     scaling = FALSE,
     model_X = FALSE,
     mis_model = FALSE
@@ -269,7 +269,7 @@ for (current_seed in seed_vec) {
              upper = res_optimal$hFDR + res_optimal$hFDR.se,
              lower = res_optimal$hFDR - res_optimal$hFDR.se,
              width = 0.008, lwd = 0.7,
-             col = paste0(optimal_color, as.hexmode(round(0.10*255))))
+             col = paste0(optimal_color, as.hexmode(round(0.30*255))))
 
   points(x = -log(res_optimal$lambda),
          y = res_optimal$hFDR,
@@ -280,13 +280,12 @@ for (current_seed in seed_vec) {
 
   # FIX: legend now labels all plotted elements (hFDR.original, optimal custom, FDP, FDR)
   legend("bottomright",
-         legend = c("hFDR.original",
-                    paste0("hFDR.custom.optimal (τ = ", optimal_threshold_mode, ")"),
+         legend = c(paste0("hFDR.custom.optimal (τ = ", optimal_threshold_mode, ")"),
                     "FDP",
                     "FDR"),
-         col = c("red", optimal_color, "black", "black"),
-         pch = c(NA, optimal_pch, NA, NA),
-         lty = c(NA, NA, 2, 1),
+         col = c(optimal_color, "black", "black"),
+         pch = c(optimal_pch, NA, NA),
+         lty = c(0, 2, 1),
          cex = 0.7,
          bg = "white")
 
